@@ -1,0 +1,194 @@
+:root {
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #fed7aa;
+  --card: #ffffff;
+  --orange: #f97316;
+  --orange-dark: #c2410c;
+  --orange-soft: #fff7ed;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Outfit", "Trebuchet MS", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 92% 5%, #ffedd5 0%, transparent 34%),
+    radial-gradient(circle at 7% 12%, #fff7ed 0%, transparent 30%),
+    linear-gradient(145deg, #fffaf5, #ffffff 60%, #fff7ed);
+}
+
+.hero {
+  width: min(1080px, calc(100% - 32px));
+  margin: 34px auto 10px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--orange-dark);
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 46px);
+  line-height: 1.05;
+}
+
+.hero-copy {
+  margin: 12px 0 0;
+  color: var(--muted);
+  max-width: 720px;
+  font-size: 18px;
+}
+
+.layout {
+  width: min(1080px, calc(100% - 32px));
+  margin: 24px auto 50px;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: 340px 1fr;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 16px 40px rgba(194, 65, 12, 0.12);
+  padding: 20px;
+}
+
+.panel h2 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+
+.panel p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+.title-section {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: var(--orange-soft);
+}
+
+.title-section h3 {
+  margin: 0 0 8px;
+  color: var(--orange-dark);
+  font-size: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 13px;
+  font: inherit;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  background: linear-gradient(180deg, var(--orange), var(--orange-dark));
+  color: #ffffff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(249, 115, 22, 0.22);
+}
+
+button:hover {
+  background: var(--orange-dark);
+}
+
+button.ghost {
+  background: #ffffff;
+  color: var(--orange-dark);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+button.ghost:hover {
+  background: var(--orange-soft);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.history-list {
+  display: grid;
+  gap: 12px;
+}
+
+.history-empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  background: var(--orange-soft);
+  padding: 18px;
+  color: var(--muted);
+}
+
+.history-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.history-item h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.meta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.history-actions {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+@media (max-width: 920px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

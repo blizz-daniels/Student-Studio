@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Group Project Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body>
+  <header class="hero">
+    <p class="eyebrow">Project Workspace</p>
+    <h1>Student Group Studio</h1>
+    <p class="hero-copy">Create new score projects, reopen old ones, and keep class records organized.</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel new-project">
+      <h2>New Project</h2>
+      <p>Create a blank project, add a title, then build groups from scratch.</p>
+      <div class="title-section">
+        <h3>Add Title</h3>
+        <label for="projectNameInput">Project Title</label>
+        <input id="projectNameInput" type="text" placeholder="e.g. CSC 200 Mid-Semester Scores">
+      </div>
+      <button type="button" id="createProjectButton">Create Project</button>
+    </section>
+
+    <section class="panel project-history">
+      <div class="panel-head">
+        <h2>Project History</h2>
+        <button type="button" id="refreshHistoryButton" class="ghost">Refresh</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script src="assets/js/data/default-students.js"></script>
+  <script src="assets/js/lib/csv.js"></script>
+  <script src="assets/js/lib/projects.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

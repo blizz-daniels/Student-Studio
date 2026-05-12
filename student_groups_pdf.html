@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Group List</title>
+  <style>
+    :root {
+      --orange: #f97316;
+      --orange-dark: #c2410c;
+      --orange-soft: #fff7ed;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #fed7aa;
+      --page: #ffffff;
+      --shell: #fffaf5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--shell);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.35;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(194, 65, 12, 0.08);
+    }
+
+    .toolbar-title {
+      min-width: 0;
+    }
+
+    .toolbar h1 {
+      margin: 0;
+      color: var(--orange-dark);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .toolbar p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      background: var(--orange);
+      color: #ffffff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(249, 115, 22, 0.22);
+    }
+
+    button:hover {
+      background: var(--orange-dark);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    .history-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      padding: 10px 12px;
+      background: #ffffff;
+      color: var(--orange-dark);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .history-button:hover:not(:disabled) {
+      background: var(--orange-soft);
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 28px auto 48px;
+    }
+
+    .document {
+      background: var(--page);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(194, 65, 12, 0.12);
+    }
+
+    .cover {
+      padding: 28px 32px;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+      color: #ffffff;
+    }
+
+    .cover h2 {
+      margin: 0;
+      font-size: 30px;
+      letter-spacing: 0;
+    }
+
+    .cover-meta {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .cover-meta span {
+      padding: 7px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .groups {
+      display: grid;
+      gap: 22px;
+      padding: 26px;
+    }
+
+    .group {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .group-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--orange-soft);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .group-header h3 {
+      margin: 0;
+      color: var(--orange-dark);
+      font-size: 17px;
+    }
+
+    .count {
+      color: var(--orange-dark);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .group-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .add-row,
+    .remove-row {
+      border-radius: 5px;
+      padding: 5px 8px;
+      min-height: 28px;
+      background: #ffffff;
+      color: var(--orange-dark);
+      border: 1px solid var(--line);
+      box-shadow: none;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .add-row:hover,
+    .remove-row:hover {
+      background: var(--orange);
+      color: #ffffff;
+    }
+
+    .remove-row {
+      min-width: 28px;
+      color: #b91c1c;
+    }
+
+    .remove-row:hover {
+      background: #dc2626;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #ffedd5;
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      background: #ffffff;
+      color: var(--orange-dark);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fffaf5;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    [contenteditable="true"] {
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      transition: background 0.15s ease, outline-color 0.15s ease;
+    }
+
+    [contenteditable="true"]:focus {
+      background: #fff7ed;
+      outline-color: var(--orange);
+    }
+
+    .col-no {
+      width: 52px;
+      text-align: center;
+    }
+
+    .col-name {
+      width: 34%;
+      font-weight: 700;
+    }
+
+    .col-matric {
+      width: 20%;
+    }
+
+    .col-dept {
+      width: 22%;
+    }
+
+    .col-level {
+      width: 70px;
+      text-align: center;
+    }
+
+    .col-score {
+      width: 74px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .col-action {
+      width: 46px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      main {
+        width: calc(100% - 18px);
+        margin-top: 12px;
+      }
+
+      .cover,
+      .groups {
+        padding: 18px;
+      }
+
+      .cover h2 {
+        font-size: 24px;
+      }
+
+      .group {
+        overflow-x: auto;
+      }
+
+      table {
+        min-width: 720px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .toolbar {
+        display: none;
+      }
+
+      .add-row,
+      .remove-row,
+      .col-action {
+        display: none;
+      }
+
+      main {
+        width: 100%;
+        margin: 0;
+      }
+
+      .document {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      .cover {
+        padding: 18px 0 14px;
+        background: #ffffff;
+        color: var(--ink);
+        border-bottom: 3px solid var(--orange);
+      }
+
+      .cover h2 {
+        color: var(--orange-dark);
+        font-size: 24px;
+      }
+
+      .cover-meta span {
+        color: var(--ink);
+        border-color: var(--line);
+        background: var(--orange-soft);
+      }
+
+      .groups {
+        display: block;
+        padding: 16px 0 0;
+      }
+
+      .group {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 14px;
+      }
+
+      .group-header {
+        padding: 8px 10px;
+      }
+
+      th,
+      td {
+        padding: 6px 7px;
+        font-size: 10.5px;
+      }
+
+      th {
+        font-size: 9.5px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <h1>Student Group List</h1>
+      <p>Orange and white printable arrangement from students_updated.csv</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="history-button" id="undoButton" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button type="button" class="history-button" id="redoButton" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <button type="button" id="downloadPdf">Download as PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="document" id="document">
+      <div class="cover">
+        <h2>Computer Science 200 Level Student Groups</h2>
+        <div class="cover-meta">
+          <span id="totalStudents">0 Students</span>
+          <span id="totalGroups">0 Groups</span>
+          <span>Department: Computer Science</span>
+          <span>Level: 200</span>
+        </div>
+      </div>
+      <div class="groups" id="groups"></div>
+    </section>
+  </main>
+
+  <script>
+    const csvData = `Group,No,Full Name,Matric No,Department,Level,Score
+1,1,Taiwo Deborah Oyinkansola,EDUC2402006,Computer Science,200,70
+1,2,Gbadamosi Emmanuel Jolaoluwa,EDUC2402024,Computer Science,200,65
+1,3,Sulaiman Joshua Olorunfunmibi,EDUC2402029,Computer Science,200,70
+1,4,Ismaeel Ayoola Drammel,EDUC2402021,Computer Science,200,80
+1,5,Akintan Precious Oluwafunmilayo,EDUC250202006,Computer Science,200,65
+1,6,Olalere Faithia Bisola,EDUC2402125,Computer Science,200,70
+1,7,Dehinbo Omolobake Titilayo,EDUC250202004,Computer Science,200,60
+1,8,Igbokoyi Samuel Oluwatunmininu,EDUC2402034,Computer Science,200,80
+1,9,Durosaiye Pamilerin Emmanuel,EDUC2402014,Computer Science,200,65
+1,10,Israel Oluwaseyi Oluwayemi,EDUC2402019,Computer Science,200,80
+1,11,Gbebikan Hammed Oluwatosin,EDUC2402128,Computer Science,200,75
+1,12,Godswill Victoria O.,EDUC2402065,Computer Science,200,60
+1,13,Okorotete Emmanuel Jonathan,EDUC2402136,Computer Science,200,70
+1,14,Akinya Samson Temitayo,EDUC2402010,Computer Science,200,75
+1,15,Alabi Oluwakemi Ibukunoluwa,EDUC250202001,Computer Science,200,80
+1,16,Oluwatobi Opeoluwa Israel,EDUC2402040,Computer Science,200,60
+1,17,Agunbiade Oluwaleumilayo Teniola,EDUC2402094,Computer Science,200,75
+2,1,Oluwadare Daniel Oluwapelumi,EDUC2402139,Computer Science,200,70
+2,2,Ajibade John Bankole,EDUC2402017,Computer Science,200,70
+2,3,Kolawole Oluwafemi Marvellous,EDUC2402025,Computer Science,200,65
+2,4,Arole Aliyah Ayomikun,EDUC2402048,Computer Science,200,80
+2,5,Onigbode Nurudeen Oluwaseun,EDUC2402055,Computer Science,200,65
+2,6,Ohuneye Hannah Ayomikun,EDUC2402070,Computer Science,200,70
+2,7,Bankole Demilade Emmanuel,EDUC2402089,Computer Science,200,
+2,8,Okeowo Adedoyin Adeola,EDUC2402126,Computer Science,200,
+2,9,Ilori Eniola Toba,EDUC250202007,Computer Science,200,70
+2,10,Solademi Abdullahi Abefe,EDUC250202010,Computer Science,200,70
+2,11,Adetola Opeyemi Adams,EDUC250202004,Computer Science,200,80
+2,12,Utuk Emmanuel Joseph,EDUC2402060,Computer Science,200,75
+2,13,Adeyeye Excel Adesola,EDUC2402026,Computer Science,200,75
+2,14,Adekunle Toheeb Oluwadamilare,EDUC2402057,Computer Science,200,
+2,15,Bakare Yewande Anotu,EDUC2402031,Computer Science,200,75
+2,16,Oniburoe Shinaayomi Emmanuel,EDUC2402088,Computer Science,200,80
+2,17,Adebara Sodiq Ayoola,EDUC2402081,Computer Science,200,70
+3,1,Adewumi Abdul Malik Anuoluwapo,EDUC2402067,Computer Science,200,70
+3,2,Oganwa Emmanuel,EDUC2402090,Computer Science,200,
+3,3,Bankole Demilade Emmanuel,EDUC2402089,Computer Science,200,75
+3,4,Oyebamiji Oluwaseun Olawale,EDUC250202002,Computer Science,200,70
+3,5,Babatunde Emmanuel Ayobami,EDUC2402138,Computer Science,200,70
+3,6,Adeniyi Abiodun Peter,EDUC2402008,Computer Science,200,70
+3,7,Nwanonyuo Emmanuel Chiampkam,EDUC2402097,Computer Science,200,75
+3,8,Gbadamosi Sikiru Ayobami,EDUC2402007,Computer Science,200,65
+3,9,Amadi Henry Chibuike,EDUC2402035,Computer Science,200,65
+3,10,Babalola Habeeb Olatunji,EDUC2402100,Computer Science,200,70
+3,11,Saliu Rasheed Abiodun,EDUC2402112,Computer Science,200,70
+3,12,Aladekoin David Adewumi,EDUC250202009,Computer Science,200,75
+3,13,Friday Shadrach Osas,EDUC2402082,Computer Science,200,
+3,14,Kusimo Samuel Adeoluwa,EDUC2402080,Computer Science,200,70
+3,15,Amosun Samuel Oluwole,EDUC2402106,Computer Science,200,
+3,16,Aladetan Thompson Olamilekan,EDUC250202016,Computer Science,200,75
+4,1,Ogunbamowo Oluwabukola Elizabeth,EDUC2402110,Computer Science,200,70
+4,2,Adenekan Kehinde Ayomide,EDUC2402121,Computer Science,200,70
+4,3,Victor Oladeji Olawale,EDUC2402084,Computer Science,200,70
+4,4,Shodipo Abdulmuiz Adeniyi,EDUC2402091,Computer Science,200,
+4,5,Folorunsho Ibukun,EDUC2402086,Computer Science,200,70
+4,6,Yunus Shukurat Opeyemi,EDUC2402137,Computer Science,200,70
+4,7,Falola Abidemi Zainab,EDUC2402073,Computer Science,200,85
+4,8,Olorunwa Sherifdeen Olamilekan,EDUC2402071,Computer Science,200,70
+4,9,Lulu Sunday Adura,EDUC2402135,Computer Science,200,75
+4,10,Ogede Mathias Egbojah,EDUC2402113,Computer Science,200,
+4,11,Nosiru Mustapha Ayomide,EDUC2402104,Computer Science,200,65
+4,12,Yinusa Ayomide Fuhad,EDUC2402130,Computer Science,200,70
+4,13,Ikena Emoshoswe Temitope,EDUC2402038,Computer Science,200,70
+4,14,Otolonrin Joel Odunayo,EDUC2402049,Computer Science,200,70
+4,15,Shoromi Bolaji Olamide,EDUC2402015,Computer Science,200,75
+4,16,Aranju Raphael Oluwaseun,EDUC2402023,Computer Science,200,
+4,17,Onafuwa Helen Abiodun,EDUC250202008,Computer Science,200,80
+5,1,Wisdom Ayomide Habeeb,EDUC2502022017,Computer Science,200,
+5,2,Rufai Samuel Oluwaseyi,EDUC2402062,Computer Science,200,70
+5,3,Dosunmu Kehinde Samson,EDUC2402132,Computer Science,200,75
+5,4,Olanite Oluwasunmibare,EDUC2402061,Computer Science,200,80
+5,5,Olanite Adegboyega,EDUC2402117,Computer Science,200,
+5,6,Adegoju Aderinsola Samuel,EDUC2402004,Computer Science,200,90
+5,7,Adelani Johnson Adeyinka,EDUC2402054,Computer Science,200,
+5,8,Dosunmu Taiwo Samuel,EDUC2402131,Computer Science,200,65
+5,9,Babkole Opeyemi Samuel,EDUC2402099,Computer Science,200,
+5,10,Haruna Muiz Ayomipo,EDUC2402011,Computer Science,200,
+5,11,Amos Isreal,EDUC2402051,Computer Science,200,70
+5,12,Alani Victor Oluwatimilehin,EDUC2402133,Computer Science,200,
+5,13,Alani Victor Oluwatimilehin,EDUC2402133,Computer Science,200,65
+5,14,Ajibawo Muibat Ifeoluwa,EDUC2402003,Computer Science,200,65
+5,15,Adegoke Rodiat Omowumi,EDUC2402069,Computer Science,200,70
+5,16,Akiode Stephen Adebayo,EDUC2402103,Computer Science,200,
+5,17,Seyi David Akpassonou,EDUC250202005,Computer Science,200,
+5,18,Oreniyi Ezekiel Olamide,EDUC2402074,Computer Science,200,
+6,1,Adedayo Rokeeeb Olamilekan,EDUC2402127,Computer Science,200,
+6,2,Okogwu Stephen Uche,EDUC2402005,Computer Science,200,
+6,3,Adesanya Imisioluwa Oreoluwa,EDUC2402095,Computer Science,200,
+6,4,Toogun John Blessing,EDUC250202011,Computer Science,200,
+6,5,Abayomi Bukola Favour,EDUC2402068,Computer Science,200,
+6,6,Dairo Precious Eniola,EDUC250202014,Computer Science,200,
+6,7,Ajayi Emmanuel Mayokun,EDUC2402101,Computer Science,200,
+6,8,Olasehinde Ayomide Damilare,EDUC2402102,Computer Science,200,
+6,9,Babatunde Ilyas Olanrewaju,Educ2402009,Computer Science,200,
+6,10,Babkole Opeyemi Samuel,Educ2402099,Computer Science,200,`;
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines.shift().split(",");
+      return lines.map((line) => {
+        const values = line.split(",");
+        return headers.reduce((record, header, index) => {
+          record[header] = values[index] || "";
+          return record;
+        }, {});
+      });
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char]));
+    }
+
+    function studentRowHtml(student) {
+      return `
+        <tr data-group="${escapeHtml(student.Group)}">
+          <td class="col-no" data-field="No" contenteditable="true">${escapeHtml(student.No)}</td>
+          <td class="col-name" data-field="Full Name" contenteditable="true">${escapeHtml(student["Full Name"] || "")}</td>
+          <td class="col-matric" data-field="Matric No" contenteditable="true">${escapeHtml(student["Matric No"] || "")}</td>
+          <td class="col-dept" data-field="Department" contenteditable="true">${escapeHtml(student.Department || "Computer Science")}</td>
+          <td class="col-level" data-field="Level" contenteditable="true">${escapeHtml(student.Level || "200")}</td>
+          <td class="col-score" data-field="Score" contenteditable="true">${escapeHtml(student.Score || "")}</td>
+          <td class="col-action"><button type="button" class="remove-row" title="Remove row">-</button></td>
+        </tr>
+      `;
+    }
+
+    function renderGroups(rows) {
+      const groups = rows.reduce((collection, row) => {
+        const group = row.Group;
+        if (!collection[group]) collection[group] = [];
+        collection[group].push(row);
+        return collection;
+      }, {});
+
+      const groupNumbers = Object.keys(groups).sort((a, b) => Number(a) - Number(b));
+      document.getElementById("totalStudents").textContent = `${rows.length} Students`;
+      document.getElementById("totalGroups").textContent = `${groupNumbers.length} Groups`;
+
+      document.getElementById("groups").innerHTML = groupNumbers.map((group) => {
+        const members = groups[group].sort((a, b) => Number(a.No) - Number(b.No));
+        const rowsHtml = members.map(studentRowHtml).join("");
+
+        return `
+          <section class="group">
+            <div class="group-header">
+              <h3>Group ${escapeHtml(group)}</h3>
+              <div class="group-tools">
+                <span class="count">${members.length} Students</span>
+                <button type="button" class="add-row" data-group="${escapeHtml(group)}">+ Row</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th class="col-no">No</th>
+                  <th class="col-name">Full Name</th>
+                  <th class="col-matric">Matric No</th>
+                  <th class="col-dept">Department</th>
+                  <th class="col-level">Level</th>
+                  <th class="col-score">Score</th>
+                  <th class="col-action"></th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function getEditableRows() {
+      return Array.from(document.querySelectorAll("tbody tr")).map((row) => {
+        const record = { Group: row.dataset.group || "" };
+        row.querySelectorAll("[data-field]").forEach((cell) => {
+          record[cell.dataset.field] = cell.textContent.trim();
+        });
+        return record;
+      });
+    }
+
+    let undoStack = [];
+    let redoStack = [];
+    let lastSnapshot = "";
+    let inputTimer = null;
+
+    function cloneRows(rows) {
+      return rows.map((row) => ({ ...row }));
+    }
+
+    function snapshotRows() {
+      return JSON.stringify(getEditableRows());
+    }
+
+    function restoreRowsFromSnapshot(snapshot) {
+      renderGroups(JSON.parse(snapshot));
+      lastSnapshot = snapshot;
+      updateHistoryButtons();
+    }
+
+    function updateHistoryButtons() {
+      document.getElementById("undoButton").disabled = undoStack.length === 0;
+      document.getElementById("redoButton").disabled = redoStack.length === 0;
+    }
+
+    function pushHistory() {
+      const snapshot = snapshotRows();
+      if (snapshot === lastSnapshot) return;
+      undoStack.push(lastSnapshot);
+      redoStack = [];
+      lastSnapshot = snapshot;
+      updateHistoryButtons();
+    }
+
+    function scheduleHistoryPush() {
+      clearTimeout(inputTimer);
+      inputTimer = setTimeout(pushHistory, 350);
+    }
+
+    function flushPendingHistory() {
+      clearTimeout(inputTimer);
+      inputTimer = null;
+      pushHistory();
+    }
+
+    function undoChange() {
+      flushPendingHistory();
+      if (!undoStack.length) return;
+      const current = snapshotRows();
+      const previous = undoStack.pop();
+      redoStack.push(current);
+      restoreRowsFromSnapshot(previous);
+    }
+
+    function redoChange() {
+      flushPendingHistory();
+      if (!redoStack.length) return;
+      const current = snapshotRows();
+      const next = redoStack.pop();
+      undoStack.push(current);
+      restoreRowsFromSnapshot(next);
+    }
+
+    function initializeHistory(rows) {
+      undoStack = [];
+      redoStack = [];
+      lastSnapshot = JSON.stringify(cloneRows(rows));
+      updateHistoryButtons();
+    }
+
+    function updateCounts() {
+      const allRows = document.querySelectorAll("tbody tr");
+      document.getElementById("totalStudents").textContent = `${allRows.length} Students`;
+
+      document.querySelectorAll(".group").forEach((groupSection) => {
+        const count = groupSection.querySelectorAll("tbody tr").length;
+        const label = groupSection.querySelector(".count");
+        if (label) label.textContent = `${count} Students`;
+      });
+    }
+
+    function addRowToGroup(group) {
+      flushPendingHistory();
+      const button = Array.from(document.querySelectorAll(".add-row"))
+        .find((candidate) => candidate.dataset.group === group);
+      const groupSection = button ? button.closest(".group") : null;
+      const tbody = groupSection ? groupSection.querySelector("tbody") : null;
+      if (!tbody) return;
+
+      const existingNumbers = Array.from(tbody.querySelectorAll('[data-field="No"]'))
+        .map((cell) => Number(cell.textContent.trim()))
+        .filter((value) => Number.isFinite(value));
+      const nextNumber = existingNumbers.length ? Math.max(...existingNumbers) + 1 : 1;
+      tbody.insertAdjacentHTML("beforeend", studentRowHtml({
+        Group: group,
+        No: nextNumber,
+        "Full Name": "",
+        "Matric No": "",
+        Department: "Computer Science",
+        Level: "200",
+        Score: ""
+      }));
+      updateCounts();
+      const addedNameCell = tbody.lastElementChild.querySelector('[data-field="Full Name"]');
+      if (addedNameCell) addedNameCell.focus();
+      pushHistory();
+    }
+
+    function removeRow(button) {
+      flushPendingHistory();
+      const row = button.closest("tr");
+      if (!row) return;
+      row.remove();
+      updateCounts();
+      pushHistory();
+    }
+
+    function moveEditableFocus(currentCell, direction) {
+      const currentRow = currentCell.closest("tr");
+      const currentTable = currentCell.closest("table");
+      if (!currentRow || !currentTable) return;
+
+      const rowCells = Array.from(currentRow.querySelectorAll("[data-field]"));
+      const currentColumn = rowCells.indexOf(currentCell);
+      let targetCell = null;
+
+      if (direction === "left" || direction === "right") {
+        const offset = direction === "left" ? -1 : 1;
+        targetCell = rowCells[currentColumn + offset];
+      }
+
+      if (direction === "up" || direction === "down") {
+        const bodyRows = Array.from(currentTable.querySelectorAll("tbody tr"));
+        const rowIndex = bodyRows.indexOf(currentRow);
+        const targetRow = bodyRows[rowIndex + (direction === "up" ? -1 : 1)];
+        if (targetRow) {
+          targetCell = targetRow.querySelectorAll("[data-field]")[currentColumn];
+        }
+      }
+
+      if (targetCell) {
+        targetCell.focus();
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(targetCell);
+        range.collapse(false);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
+
+    function pdfEscape(value) {
+      return String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/\(/g, "\\(")
+        .replace(/\)/g, "\\)");
+    }
+
+    function textWidth(value, size) {
+      return String(value).length * size * 0.52;
+    }
+
+    function wrapPdfText(value, maxWidth, size) {
+      const words = String(value).split(/\s+/);
+      const lines = [];
+      let line = "";
+
+      words.forEach((word) => {
+        const next = line ? `${line} ${word}` : word;
+        if (textWidth(next, size) <= maxWidth) {
+          line = next;
+        } else {
+          if (line) lines.push(line);
+          line = word;
+        }
+      });
+
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+
+    function makePdf(rows) {
+      const pageWidth = 595.28;
+      const pageHeight = 841.89;
+      const margin = 34;
+      const tableWidth = pageWidth - margin * 2;
+      const columns = [
+        { key: "No", label: "No", width: 32, align: "center" },
+        { key: "Full Name", label: "Full Name", width: 188 },
+        { key: "Matric No", label: "Matric No", width: 100 },
+        { key: "Department", label: "Department", width: 110 },
+        { key: "Level", label: "Level", width: 46, align: "center" },
+        { key: "Score", label: "Score", width: 51, align: "center" }
+      ];
+      const pages = [];
+      let commands = [];
+      let y = 0;
+      let pageNumber = 0;
+
+      function cmd(value) {
+        commands.push(value);
+      }
+
+      function fillRect(x, topY, width, height, color) {
+        cmd(`${color} rg ${x.toFixed(2)} ${(topY - height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re f`);
+      }
+
+      function strokeRect(x, topY, width, height, color, lineWidth = 0.6) {
+        cmd(`${lineWidth} w ${color} RG ${x.toFixed(2)} ${(topY - height).toFixed(2)} ${width.toFixed(2)} ${height.toFixed(2)} re S`);
+      }
+
+      function writeText(text, x, baseline, size, color = "0.12 0.16 0.22", bold = false) {
+        const font = bold ? "F2" : "F1";
+        cmd(`BT /${font} ${size} Tf ${color} rg ${x.toFixed(2)} ${baseline.toFixed(2)} Td (${pdfEscape(text)}) Tj ET`);
+      }
+
+      function writeCentered(text, x, width, baseline, size, color = "0.12 0.16 0.22", bold = false) {
+        const start = x + (width - textWidth(text, size)) / 2;
+        writeText(text, start, baseline, size, color, bold);
+      }
+
+      const groupTotal = new Set(rows.map((row) => row.Group)).size;
+
+      function addPage() {
+        if (commands.length) {
+          writeText(`Page ${pageNumber}`, pageWidth - margin - 42, 22, 8, "0.42 0.45 0.50");
+          pages.push(commands.join("\n"));
+        }
+
+        pageNumber += 1;
+        commands = [];
+        fillRect(0, pageHeight, pageWidth, 64, "0.95 0.45 0.09");
+        writeText("Computer Science 200 Level Student Groups", margin, pageHeight - 28, 18, "1 1 1", true);
+        writeText(`${rows.length} Students  |  ${groupTotal} Groups  |  Department: Computer Science`, margin, pageHeight - 48, 9.5, "1 1 1");
+        y = pageHeight - 86;
+      }
+
+      function drawTableHeader() {
+        fillRect(margin, y, tableWidth, 21, "1 0.93 0.84");
+        strokeRect(margin, y, tableWidth, 21, "0.99 0.70 0.42");
+        let x = margin;
+        columns.forEach((column) => {
+          writeText(column.label, x + 6, y - 14, 8.5, "0.76 0.25 0.05", true);
+          x += column.width;
+        });
+        y -= 21;
+      }
+
+      function ensureSpace(height, repeatHeader = false) {
+        if (y - height < 44) {
+          addPage();
+          if (repeatHeader) drawTableHeader();
+        }
+      }
+
+      function drawGroupHeader(group, count) {
+        ensureSpace(52, false);
+        fillRect(margin, y, tableWidth, 26, "0.99 0.36 0.05");
+        writeText(`Group ${group}`, margin + 10, y - 17, 12, "1 1 1", true);
+        writeText(`${count} Students`, pageWidth - margin - 78, y - 17, 9.5, "1 1 1", true);
+        y -= 28;
+        drawTableHeader();
+      }
+
+      function drawRow(student, index) {
+        const nameLines = wrapPdfText(student["Full Name"], columns[1].width - 12, 9.5);
+        const rowHeight = Math.max(20, 12 + nameLines.length * 10);
+        ensureSpace(rowHeight, true);
+
+        if (index % 2 === 1) {
+          fillRect(margin, y, tableWidth, rowHeight, "1 0.98 0.95");
+        }
+        strokeRect(margin, y, tableWidth, rowHeight, "1 0.89 0.77", 0.35);
+
+        let x = margin;
+        columns.forEach((column, columnIndex) => {
+          const value = student[column.key] || "";
+          if (columnIndex === 1) {
+            nameLines.forEach((line, lineIndex) => {
+              writeText(line, x + 6, y - 14 - lineIndex * 10, 9.5, "0.12 0.16 0.22", true);
+            });
+          } else if (column.align === "center") {
+            writeCentered(value, x, column.width, y - 14, 9, "0.12 0.16 0.22");
+          } else {
+            writeText(value, x + 6, y - 14, 9, "0.12 0.16 0.22");
+          }
+          x += column.width;
+        });
+        y -= rowHeight;
+      }
+
+      const grouped = rows.reduce((collection, row) => {
+        if (!collection[row.Group]) collection[row.Group] = [];
+        collection[row.Group].push(row);
+        return collection;
+      }, {});
+
+      addPage();
+      Object.keys(grouped).sort((a, b) => Number(a) - Number(b)).forEach((group) => {
+        const members = grouped[group].sort((a, b) => Number(a.No) - Number(b.No));
+        drawGroupHeader(group, members.length);
+        members.forEach(drawRow);
+        y -= 12;
+      });
+
+      if (commands.length) {
+        writeText(`Page ${pageNumber}`, pageWidth - margin - 42, 22, 8, "0.42 0.45 0.50");
+        pages.push(commands.join("\n"));
+      }
+
+      const objects = [];
+      function addObject(content) {
+        objects.push(content);
+        return objects.length;
+      }
+
+      const catalogId = addObject("<< /Type /Catalog /Pages 2 0 R >>");
+      const pagesId = addObject("");
+      const fontRegularId = addObject("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+      const fontBoldId = addObject("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+      const pageIds = [];
+
+      pages.forEach((content) => {
+        const contentId = addObject(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+        const pageId = addObject(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${fontRegularId} 0 R /F2 ${fontBoldId} 0 R >> >> /Contents ${contentId} 0 R >>`);
+        pageIds.push(pageId);
+      });
+
+      objects[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>`;
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      objects.forEach((object, index) => {
+        offsets.push(pdf.length);
+        pdf += `${index + 1} 0 obj\n${object}\nendobj\n`;
+      });
+      const xref = pdf.length;
+      pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i < offsets.length; i += 1) {
+        pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xref}\n%%EOF`;
+      return pdf;
+    }
+
+    function downloadPdf(rows) {
+      const pdf = makePdf(rows);
+      const blob = new Blob([pdf], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "computer-science-200-level-student-groups.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    const students = parseCsv(csvData);
+    document.getElementById("groups").addEventListener("click", (event) => {
+      const addButton = event.target.closest(".add-row");
+      if (addButton) {
+        addRowToGroup(addButton.dataset.group);
+        return;
+      }
+
+      const removeButton = event.target.closest(".remove-row");
+      if (removeButton) removeRow(removeButton);
+    });
+
+    document.getElementById("groups").addEventListener("input", (event) => {
+      if (event.target.matches("[contenteditable='true']")) scheduleHistoryPush();
+    });
+
+    document.getElementById("groups").addEventListener("focusout", (event) => {
+      if (event.target.matches("[contenteditable='true']")) flushPendingHistory();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      if ((event.ctrlKey || event.metaKey) && key === "z") {
+        event.preventDefault();
+        if (event.shiftKey) redoChange();
+        else undoChange();
+      }
+
+      if ((event.ctrlKey || event.metaKey) && key === "y") {
+        event.preventDefault();
+        redoChange();
+      }
+    });
+
+    document.getElementById("groups").addEventListener("keydown", (event) => {
+      const directions = {
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        ArrowUp: "up",
+        ArrowDown: "down"
+      };
+      const direction = directions[event.key];
+      if (!direction || !event.target.matches("[contenteditable='true']")) return;
+
+      event.preventDefault();
+      flushPendingHistory();
+      moveEditableFocus(event.target, direction);
+    });
+
+    document.getElementById("undoButton").addEventListener("click", undoChange);
+    document.getElementById("redoButton").addEventListener("click", redoChange);
+    document.getElementById("downloadPdf").addEventListener("click", () => {
+      flushPendingHistory();
+      downloadPdf(getEditableRows());
+    });
+
+    renderGroups(students);
+    initializeHistory(getEditableRows());
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/editor.css">
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-title">
+      <p class="eyebrow">Project Editor</p>
+      <h1 id="projectName">Student Group Project</h1>
+      <p id="saveStatus">Ready</p>
+    </div>
+    <div class="actions">
+      <a class="home-link" href="../index.html">Home</a>
+      <button type="button" class="history-button" id="undoButton" title="Undo (Ctrl+Z)" disabled>Undo</button>
+      <button type="button" class="history-button" id="redoButton" title="Redo (Ctrl+Y)" disabled>Redo</button>
+      <button type="button" id="addGroupButton">Add Group</button>
+      <button type="button" id="saveProjectButton">Save Project</button>
+      <button type="button" id="downloadPdf">Download PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="document" id="document">
+      <div class="cover">
+        <h2>Computer Science 200 Level Student Groups</h2>
+        <div class="cover-meta">
+          <span id="totalStudents">0 Students</span>
+          <span id="totalGroups">0 Groups</span>
+          <span>Department: Computer Science</span>
+          <span>Level: 200</span>
+        </div>
+      </div>
+      <div class="groups" id="groups"></div>
+    </section>
+  </main>
+
+  <script src="../assets/js/data/default-students.js"></script>
+  <script src="../assets/js/lib/csv.js"></script>
+  <script src="../assets/js/lib/projects.js"></script>
+  <script src="../assets/js/editor.js"></script>
+</body>
+</html>
